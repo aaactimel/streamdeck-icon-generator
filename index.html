@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck Studio — иконки для Stream Deck</title>
+<link rel="preload" href="assets/symbols.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><b><i>grid_view</i></b>Deck Studio</div>
+ <div class="history"><button id="undo" title="Отменить (Ctrl+Z)"><i>undo</i></button><button id="redo" title="Повторить (Ctrl+Y)"><i>redo</i></button></div>
+ <div class="actions"><button id="copy" title="Копировать PNG"><i>content_copy</i><span>Копировать</span></button>
+ <button id="save" class="primary"><i>download</i>Скачать PNG</button></div>
+</header>
+<main>
+ <aside class="left">
+  <section class="library">
+   <nav><button id="iconsTab" class="on"><i>interests</i>Иконки</button><button id="textTab"><i>title</i>Текст</button><button id="svgTab"><i>code</i>SVG</button></nav>
+   <div id="iconsPanel"><label class="search"><i>search</i><input id="query" type="search" placeholder="Поиск иконок" aria-label="Поиск иконок"></label>
+   <div class="row caption">Material Symbols<small id="count"></small></div>
+   <div id="grid"></div></div>
+   <div id="textPanel" hidden><label>Надпись<input id="newText" placeholder="Введите текст"></label><button class="primary" id="addText"><i>add</i>Добавить текст</button></div>
+   <div id="svgPanel" hidden><label>Код SVG<textarea id="source" placeholder="<svg …>…</svg>"></textarea></label><button class="primary" id="import"><i>add</i>Добавить SVG</button></div>
+  </section>
+  <section class="stack"><h2>Слои <small id="total"></small></h2><div id="layers"></div>
+  <div class="tools"><button id="up" title="Выше"><i>arrow_upward</i></button><button id="down" title="Ниже"><i>arrow_downward</i></button><button id="duplicate" title="Дублировать"><i>content_copy</i></button><button id="remove" title="Удалить"><i>delete</i></button></div></section>
+ </aside>
+ <article>
+  <div class="workspace"><canvas id="canvas" width="1024" height="1024" aria-label="Предпросмотр"></canvas></div>
+  <footer><i>aspect_ratio</i>Разрешение <input id="resolution" type="number" min="16" max="4096" value="144" aria-label="Сторона PNG"><span id="dimensions">× 144 px</span>
+  <select id="presets" title="Готовые размеры"><option value="">Пресеты</option><option>72</option><option>80</option><option>96</option><option>144</option><option>256</option><option>512</option><option>1024</option></select></footer>
+ </article>
+ <aside class="right">
+  <section><h2><i>tune</i>Свойства</h2><div id="properties"></div></section>
+  <section><h2><i>palette</i>Фон</h2>
+   <nav><button id="solid">Цвет</button><button id="gradient">Градиент</button></nav>
+   <div id="background"></div><div class="caption">Палитры</div><div id="palettes"></div>
+  </section>
+ </aside>
+</main>
+<output hidden id="toast" role="status"></output>
+</body></html>
