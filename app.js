@@ -59,14 +59,24 @@ document.addEventListener('keydown',e=>{
  }
  if(key==='delete')$('remove').click();
 });
+function gradientPoints(angle,n){
+ const radians=angle*Math.PI/180;
+ const dx=Math.sin(radians),dy=-Math.cos(radians);
+ const half=n/2, length=half*(Math.abs(dx)+Math.abs(dy));
+ return [half-dx*length,half-dy*length,half+dx*length,half+dy*length];
+}
+function measureLayer(ctx,{type,value,font,weight},s,cx,cy){
+ ctx.font=weight+' '+s+'px '+(type==='icon'?'Symbols':'"'+font+'"');
+ const m=ctx.measureText(value);
+ const w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+ const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+ return {w,h,left:cx-w/2+m.actualBoundingBoxLeft,bottom:cy-h/2+m.actualBoundingBoxAscent};
+}
 function render(target){
  const ctx=target.getContext('2d'), n=target.width, bg=state.bg;
  ctx.fillStyle=bg.solid;
  if(bg.gradient){
-  const radians=bg.angle*Math.PI/180;
-  const dx=Math.sin(radians),dy=-Math.cos(radians);
-  const half=n/2, length=half*(Math.abs(dx)+Math.abs(dy));
-  const grad=ctx.createLinearGradient(half-dx*length,half-dy*length,half+dx*length,half+dy*length);
+  const grad=ctx.createLinearGradient(...gradientPoints(bg.angle,n));
   bg.colors.forEach((c,i)=>grad.addColorStop(i/(bg.colors.length-1),c));
   ctx.fillStyle=grad;
  }
@@ -79,11 +89,10 @@ function render(target){
   if(type==='svg'){
    ctx.drawImage(images.get(value),cx-s/2,cy-s/2,s,s);
   }else{
-   ctx.font=weight+' '+s+'px '+(type==='icon'?'Symbols':'"'+font+'"');
-   const m=ctx.measureText(value);
-   w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
-   h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
-   const left=cx-w/2+m.actualBoundingBoxLeft, bottom=cy-h/2+m.actualBoundingBoxAscent;
+   const metrics=measureLayer(ctx,layer,s,cx,cy);
+   const {left,bottom}=metrics;
+   w=metrics.w;
+   h=metrics.h;
    if(outline){
     ctx.lineJoin='round';
     ctx.lineWidth=n*outline/500;
@@ -451,6 +460,6 @@ async function loadFamily(name){
 }
 Promise.all([document.fonts.load('400 24px Symbols'),...bundledFonts.map(loadFamily)]).then(()=>{
  refresh();
- $('projects').disabled=$('save').disabled=$('copy').disabled=false;
+ $('saveSvg').disabled=$('projects').disabled=$('save').disabled=$('copy').disabled=false;
 }).catch(()=>notify('Не удалось загрузить шрифт Material Symbols'));
 

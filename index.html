@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deck Studio — иконки для Stream Deck</title>
-<link rel="preload" href="assets/symbols.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <script defer src="assets/icons.js"></script>
 <script defer src="app.js"></script>
 <script defer src="presets.js"></script>
+<script defer src="export.js"></script>
 </head>
 <body>
 <header>
  <div class="brand"><b><i>grid_view</i></b>Deck Studio</div>
  <div class="history"><button id="undo" title="Отменить (Ctrl+Z)"><i>undo</i></button><button id="redo" title="Повторить (Ctrl+Y)"><i>redo</i></button></div>
  <div class="actions"><button id="projects" title="Пресеты" disabled><i>bookmarks</i><span>Пресеты</span></button><button id="copy" title="Копировать PNG"><i>content_copy</i><span>Копировать</span></button>
- <button id="save" class="primary"><i>download</i>Скачать PNG</button></div>
+ <button id="saveSvg" title="Скачать SVG" disabled><i>download</i>SVG</button>
+ <button id="save" class="primary"><i>download</i><span>Скачать</span> PNG</button></div>
 </header>
 <main>
  <aside class="left">
@@ -33,7 +34,7 @@
  </aside>
  <article>
   <div class="workspace"><canvas id="canvas" width="1024" height="1024" aria-label="Предпросмотр"></canvas></div>
-  <footer><i>aspect_ratio</i>Разрешение <input id="resolution" type="number" min="16" max="4096" value="144" aria-label="Сторона PNG"><span id="dimensions">× 144 px</span>
+  <footer><i>aspect_ratio</i>Разрешение <input id="resolution" type="number" min="16" max="4096" value="144" aria-label="Сторона PNG и SVG"><span id="dimensions">× 144 px</span>
   <select id="presets" title="Готовые размеры"><option value="">Размеры</option><option>72</option><option>80</option><option>96</option><option>144</option><option>256</option><option>512</option><option>1024</option></select></footer>
  </article>
  <aside class="right">

@@ -112,3 +112,6 @@ dialog h2{margin:0}
 #feedback{margin-top:12px;color:var(--accent);font-size:13px}
 @media(max-width:720px){.actions span{display:none}}
 @media(max-width:380px){header .actions button,.history button{padding:0 5px}.actions{gap:4px}}
+@media(max-width:850px){.actions span{display:none}.actions button{padding:0 10px}}
+@media(max-width:430px){.actions button,.history button{padding:0 6px}.actions{gap:4px}#saveSvg i,#save i{display:none}}
+@media(max-width:355px){.brand{display:none}}
