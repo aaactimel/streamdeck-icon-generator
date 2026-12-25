@@ -7,7 +7,8 @@ const palettes = [
  ['#17245e','#406aff'],['#ac145d','#ff6388'],['#ff751b','#ffe779'],
  ['#364752','#92acaa'],['#08518c','#2ceac3'],['#582799','#ff567b','#ffca78']
 ];
-const fonts = ['Arial','Segoe UI','Verdana','Georgia','Impact','Courier New','Times New Roman','Trebuchet MS','Tahoma'];
+const bundledFonts = ['Unbounded','Lora'];
+const fonts = ['Arial',...bundledFonts,'Segoe UI','Verdana','Georgia','Impact','Courier New','Times New Roman','Trebuchet MS','Tahoma'];
 const make = (type,value,size=60,y=50) => ({type,value,size,x:50,y,color:'#ffffff',weight:400,font:fonts[0],outline:0,stroke:'#000000'});
 let state = {layers:[make('icon','headphones',59,41),make('icon','graphic_eq',23,46),make('text','AUDIO',12,78)], selected:0,
  bg:{gradient:true,angle:135,colors:[...palettes[0]],solid:'#242730'}};
@@ -416,7 +417,17 @@ $('copy').onclick=async()=>{
 res.required=true;
 $('save').disabled=$('copy').disabled=true;
 search();
-document.fonts.load('400 24px Symbols').then(()=>{
+async function loadFamily(name){
+ const faces=[...document.fonts].filter(face=>face.family.replace(/["']/g,'')===name);
+ try{
+  if(!faces.length)throw Error();
+  await Promise.all(faces.map(face=>face.load()));
+ }catch{
+  fonts.splice(fonts.indexOf(name),1);
+  notify('Не удалось загрузить шрифт '+name);
+ }
+}
+Promise.all([document.fonts.load('400 24px Symbols'),...bundledFonts.map(loadFamily)]).then(()=>{
  refresh();
  $('save').disabled=$('copy').disabled=false;
 }).catch(()=>notify('Не удалось загрузить шрифт Material Symbols'));
