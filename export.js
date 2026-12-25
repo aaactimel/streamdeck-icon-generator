@@ -80,15 +80,32 @@ async function createSVG({layers,bg},size){
  }
  return new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml;charset=utf-8'});
 }
+function svgFilename(layers){
+ const ctx=document.createElement('canvas').getContext('2d');
+ const n=canvas.width;
+ const labels=layers.filter(layer=>{
+  if(layer.type!=='text'||!layer.value.trim())return false;
+  const {w,h}=measureLayer(ctx,layer,n*layer.size/100,0,0);
+  const margin=layer.outline/10;
+  return Math.abs(layer.x-50)<50+w*50/n+margin&&Math.abs(layer.y-50)<50+h*50/n+margin;
+ }).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const clean=text=>text.replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim();
+ const title=[...new Set(labels.map(l=>clean(l.value)).filter(Boolean))].join(' - ');
+ let name=Array.from(title).slice(0,60).join('').replace(/^[. ]+|[. ]+$/g,'');
+ if(!name)name=layers.find(l=>l.type==='icon')?.value||'icon';
+ if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name))name='_'+name;
+ return name+'.svg';
+}
 $('saveSvg').onclick=async()=>{
  if(!res.reportValidity())return;
  const size=+res.value;
  $('saveSvg').disabled=true;
  try{
-  const blob=await createSVG(structuredClone(state),size);
+  const project=structuredClone(state);
+  const blob=await createSVG(project,size);
   const link=document.createElement('a');
   link.href=URL.createObjectURL(blob);
-  link.download='deck-'+size+'.svg';
+  link.download=svgFilename(project.layers);
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
  }catch(error){
