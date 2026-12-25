@@ -99,3 +99,16 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
  section{padding:14px 18px}
 }
 nav button:first-child{flex-grow:1.15}#grid:empty{display:block}#background select{height:28px}.caption+.pair{margin-top:0}#background .caption{margin-top:12px}
+.pivots,.jsonTools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.pivots button,.jsonTools button{flex:1;font-size:13px;height:32px}
+dialog{background:var(--base);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(510px,94vw);color:inherit}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0}
+#presetName,#savedList button:first-child{flex:1;min-width:0}
+#savedList{max-height:24vh;overflow:auto;color:var(--dim)}
+#savedList .row{margin-bottom:5px}
+#savedList button:first-child{justify-content:start;color:white;overflow:hidden;white-space:nowrap}
+#jsonCode{font:12px/1.45 Consolas,monospace;height:135px}
+#feedback{margin-top:12px;color:var(--accent);font-size:13px}
+@media(max-width:720px){.actions span{display:none}}
+@media(max-width:380px){header .actions button,.history button{padding:0 5px}.actions{gap:4px}}

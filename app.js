@@ -9,7 +9,8 @@ const palettes = [
 ];
 const bundledFonts = ['Unbounded','Lora'];
 const fonts = ['Arial',...bundledFonts,'Segoe UI','Verdana','Georgia','Impact','Courier New','Times New Roman','Trebuchet MS','Tahoma'];
-const make = (type,value,size=60,y=50) => ({type,value,size,x:50,y,color:'#ffffff',weight:400,font:fonts[0],outline:0,stroke:'#000000'});
+const weightRange=font=>font==='Unbounded'?[200,900,25]:font==='Lora'?[400,700,25]:font==='Segoe UI'?[100,900,100]:[400,700,300];
+const make = (type,value,size=60,y=50) => ({type,value,size,x:50,y,color:'#ffffff',weight:type==='text'?700:400,font:fonts[0],outline:0,stroke:'#000000'});
 let state = {layers:[make('icon','headphones',59,41),make('icon','graphic_eq',23,46),make('text','AUDIO',12,78)], selected:0,
  bg:{gradient:true,angle:135,colors:[...palettes[0]],solid:'#242730'}};
 const current = () => state.layers[state.selected];
@@ -24,7 +25,7 @@ function notify(message){
 function record(key=''){
  const now=Date.now();
  if(!key || key!==group || now-lastTime>750){
-  past.push(JSON.stringify(state));
+  past.push(snapshot());
   if(past.length>80) past.shift();
  }
  group=key;
@@ -38,14 +39,18 @@ function historyButtons(){
 }
 function restore(from,to){
  if(!from.length)return;
- to.push(JSON.stringify(state));
- state=JSON.parse(from.pop());
+ to.push(snapshot());
+ const saved=JSON.parse(from.pop());
+ state=saved.state;
+ res.value=saved.resolution;
+ res.oninput();
  group='';
  refresh();
 }
 $('undo').onclick=()=>restore(past,future);
 $('redo').onclick=()=>restore(future,past);
 document.addEventListener('keydown',e=>{
+ if($('manager').open)return;
  if(e.target.matches('input,textarea,select'))return;
  const key=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&['z','y'].includes(key)){
@@ -74,7 +79,7 @@ function render(target){
   if(type==='svg'){
    ctx.drawImage(images.get(value),cx-s/2,cy-s/2,s,s);
   }else{
-   ctx.font=type==='icon'?weight+' '+s+'px Symbols':'bold '+s+'px "'+font+'"';
+   ctx.font=weight+' '+s+'px '+(type==='icon'?'Symbols':'"'+font+'"');
    const m=ctx.measureText(value);
    w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
    h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
@@ -239,17 +244,25 @@ function properties(){
   fonts.forEach(f=>font.add(new Option(f,f)));
   font.value=l.font;
   font.title='Шрифт';
-  font.onchange=()=>change(l,'font',font.value);
+  font.onchange=()=>{
+   record();
+   l.font=font.value;
+   const [min,max,step]=weightRange(l.font);
+   l.weight=Math.min(max,Math.max(min,min+Math.round((l.weight-min)/step)*step));
+   properties();
+   draw();
+  };
   wrap.append(input,font);
  }
  range(p,'Размер',l,'size',1,200,1,'%');
  if(l.type==='icon')range(p,'Толщина',l,'weight',100,700,25,'');
- if(l.type==='text')range(p,'Обводка',l,'outline',0,5,0.1,'%');
+ if(l.type==='text')range(p,'Вес шрифта',l,'weight',...weightRange(l.font),'');
  if(l.type!=='svg'){
-  row(p,'caption').textContent=l.type==='text'?'Цвет текста и обводки':'Цвет иконки';
+  range(p,'Обводка',l,'outline',0,15,0.1,'%');
+  row(p,'caption').textContent=l.type==='text'?'Цвет текста и обводки':'Цвет иконки и обводки';
   const colors=row(p);
   color(colors,l,'color','Цвет');
-  if(l.type==='text')color(colors,l,'stroke','Обводка');
+  color(colors,l,'stroke','Обводка');
  }
  row(p,'caption').textContent='Положение, %';
  const coords=row(p);
@@ -265,9 +278,12 @@ function properties(){
   field.onblur=()=>field.value=l[key];
   axis.append(field);
  }
- const center=button('По центру',()=>{record();l.x=l.y=50;refresh()});
- center.append(icon('center_focus_strong'));
- coords.append(center);
+ const pivots=row(p,'pivots');
+ for(const y of l.type==='text'?[50,70,75]:[50,40,35]){
+  const btn=button('X 50%, Y '+y+'%',()=>{record();l.x=50;l.y=y;refresh()});
+  btn.textContent='Y '+y+'%';
+  pivots.append(btn);
+ }
 }
 function background(){
  const b=state.bg,p=$('background');
@@ -377,13 +393,19 @@ async function parseSVG(code){
 }
 $('import').onclick=async()=>{
  try{
-  const id=String(images.size);
-  const img=await parseSVG($('source').value.trim());
-  images.set(id,img);
-  add(make('svg',id));
+  const code=$('source').value.trim();
+  const img=await parseSVG(code);
+  add(make('svg',registerSVG(code,img)));
  }catch{notify('Проверьте SVG. Используйте статические фигуры без скриптов и внешних ссылок.')}
 };
 const res=$('resolution');
+function snapshot(){return JSON.stringify({state,resolution:res.value})}
+function registerSVG(code,img){
+ const id=String(images.size);
+ img.sourceCode=code;
+ images.set(id,img);
+ return id;
+}
 res.oninput=()=>$('dimensions').textContent='× '+res.value+' px';
 $('presets').onchange=e=>{
  if(e.target.value)res.value=e.target.value;
@@ -429,6 +451,6 @@ async function loadFamily(name){
 }
 Promise.all([document.fonts.load('400 24px Symbols'),...bundledFonts.map(loadFamily)]).then(()=>{
  refresh();
- $('save').disabled=$('copy').disabled=false;
+ $('projects').disabled=$('save').disabled=$('copy').disabled=false;
 }).catch(()=>notify('Не удалось загрузить шрифт Material Symbols'));
 

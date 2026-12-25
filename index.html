@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <script defer src="assets/icons.js"></script>
 <script defer src="app.js"></script>
+<script defer src="presets.js"></script>
 </head>
 <body>
 <header>
  <div class="brand"><b><i>grid_view</i></b>Deck Studio</div>
  <div class="history"><button id="undo" title="Отменить (Ctrl+Z)"><i>undo</i></button><button id="redo" title="Повторить (Ctrl+Y)"><i>redo</i></button></div>
- <div class="actions"><button id="copy" title="Копировать PNG"><i>content_copy</i><span>Копировать</span></button>
+ <div class="actions"><button id="projects" title="Пресеты" disabled><i>bookmarks</i><span>Пресеты</span></button><button id="copy" title="Копировать PNG"><i>content_copy</i><span>Копировать</span></button>
  <button id="save" class="primary"><i>download</i>Скачать PNG</button></div>
 </header>
 <main>
@@ -33,7 +34,7 @@
  <article>
   <div class="workspace"><canvas id="canvas" width="1024" height="1024" aria-label="Предпросмотр"></canvas></div>
   <footer><i>aspect_ratio</i>Разрешение <input id="resolution" type="number" min="16" max="4096" value="144" aria-label="Сторона PNG"><span id="dimensions">× 144 px</span>
-  <select id="presets" title="Готовые размеры"><option value="">Пресеты</option><option>72</option><option>80</option><option>96</option><option>144</option><option>256</option><option>512</option><option>1024</option></select></footer>
+  <select id="presets" title="Готовые размеры"><option value="">Размеры</option><option>72</option><option>80</option><option>96</option><option>144</option><option>256</option><option>512</option><option>1024</option></select></footer>
  </article>
  <aside class="right">
   <section><h2><i>tune</i>Свойства</h2><div id="properties"></div></section>
@@ -43,5 +44,16 @@
   </section>
  </aside>
 </main>
+<dialog id="manager" aria-labelledby="managerTitle">
+ <div class="row"><h2 id="managerTitle">Пресеты</h2><button id="closeManager" title="Закрыть"><i>close</i></button></div>
+ <div class="caption">Текущий макет</div>
+ <div class="row"><input id="presetName" maxlength="80" placeholder="Название пресета" aria-label="Название пресета"><button class="primary" id="storePreset">Сохранить</button></div>
+ <div class="caption">В этом браузере</div><div id="savedList"></div>
+ <div class="caption">Код JSON</div>
+ <textarea id="jsonCode" spellcheck="false" aria-label="Код JSON"></textarea>
+ <div class="jsonTools"><button id="copyJson">Копировать</button><button id="downloadJson">Скачать</button><button id="readJson">Из файла</button><button id="applyJson">Применить</button></div>
+ <input hidden type="file" id="jsonFile" accept=".json,application/json">
+ <div id="feedback" role="status"></div>
+</dialog>
 <output hidden id="toast" role="status"></output>
 </body></html>
